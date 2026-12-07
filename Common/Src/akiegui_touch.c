@@ -27,3 +27,9 @@ void akiegui_touch_read(uint16_t *x, uint16_t *y, uint8_t *pressed) {
     // last_pressed = HAL_GPIO_ReadPin(TOUCH_INT_PIN);
     // 获取坐标...
 }
+
+void akiegui_touch_feed(uint16_t x, uint16_t y, uint8_t pressed) {
+    last_x = x;
+    last_y = y;
+    last_pressed = pressed;
+}

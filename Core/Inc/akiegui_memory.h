@@ -41,7 +41,7 @@
 #define AKIEGUI_MEM_MIN_PAYLOAD ((uint32_t)AkieGUI_ALIGN)
 
 #define AkieGUI_ALIGN_UP(x, align) \
-    ((((uint32_t)(x)) + ((uint32_t)(align) - 1u)) & ~((uint32_t)(align) - 1u))
+    (((x) + (align) - 1) & ~((uintptr_t)(align) - 1))
 
 /* 块头：next 仅空闲块使用；magic 用于检测野指针/重复释放。
  * reserved 把 sizeof(块头) 固定为 AKIEGUI_MEM_HDR_SIZE（32 位/64 位均成立）。 */

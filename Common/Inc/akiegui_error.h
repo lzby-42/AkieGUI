@@ -40,6 +40,7 @@
 #define __AKIEGUI_ERROR_H__
 
 #include "akiegui_config.h"
+#include <stddef.h>
 #include <stdint.h>
 
 /* 错误码 */
@@ -163,43 +164,65 @@ const AkieGUI_ErrorInfo *AkieGUI_GetLastErrorInfo(void);
 #endif
 #endif
 
-#define AKIEGUI_ERROR_SITE_AT(file_, func_, expr_, line_) \
-    (&(AkieGUI_ErrorSite){ (file_), (func_), (expr_), (int32_t)(line_), NULL })
+/* 位置捕获的辅助函数：避免在宏里使用 C99 复合字面量，
+ * 这样 C 与 C++ 都可以直接使用下面的宏。 */
+static inline void AkieGUI_NotifyAt(AkieGUI_ErrorCode code, AkieGUI_ErrorContext ctx,
+                                    const char *file, const char *func,
+                                    const char *expr, int32_t line, const char *msg) {
+    AkieGUI_ErrorSite site;
+    site.file = file;
+    site.func = func;
+    site.expr = expr;
+    site.line = line;
+    site.file_name = NULL;
+    AkieGUI_NotifyErrorEx(code, ctx, &site, msg);
+}
 
-#define AKIEGUI_ERROR_SITE() \
-    AKIEGUI_ERROR_SITE_AT(AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, NULL, __LINE__)
+static inline void AkieGUI_FatalAt(AkieGUI_ErrorCode code, AkieGUI_ErrorContext ctx,
+                                   const char *file, const char *func,
+                                   const char *expr, int32_t line, const char *msg) {
+    AkieGUI_ErrorSite site;
+    site.file = file;
+    site.func = func;
+    site.expr = expr;
+    site.line = line;
+    site.file_name = NULL;
+    AkieGUI_FatalErrorEx(code, ctx, &site, msg);
+}
 
 /* 库内部/应用推荐使用的错误上报宏：自动带上文件、行号、函数名。 */
 #define AKIEGUI_NOTIFY_ERROR(code, ctx) \
-    AkieGUI_NotifyErrorEx((code), (ctx), AKIEGUI_ERROR_SITE(), NULL)
+    AkieGUI_NotifyAt((code), (ctx), AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, \
+                     NULL, __LINE__, NULL)
 
 #define AKIEGUI_NOTIFY_ERROR_MSG(code, ctx, msg) \
-    AkieGUI_NotifyErrorEx((code), (ctx), AKIEGUI_ERROR_SITE(), (msg))
+    AkieGUI_NotifyAt((code), (ctx), AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, \
+                     NULL, __LINE__, (msg))
 
 #define AKIEGUI_FATAL_ERROR(code, ctx) \
-    AkieGUI_FatalErrorEx((code), (ctx), AKIEGUI_ERROR_SITE(), NULL)
+    AkieGUI_FatalAt((code), (ctx), AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, \
+                    NULL, __LINE__, NULL)
 
 #define AKIEGUI_FATAL_ERROR_MSG(code, ctx, msg) \
-    AkieGUI_FatalErrorEx((code), (ctx), AKIEGUI_ERROR_SITE(), (msg))
+    AkieGUI_FatalAt((code), (ctx), AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, \
+                    NULL, __LINE__, (msg))
 
 /* 条件检查：失败时上报参数错误（不终止），expr 会作为上下文传入。 */
 #define AKIEGUI_CHECK(expr, code) \
     do { \
         if (!(expr)) { \
-            AkieGUI_NotifyErrorEx((code), AKIEGUI_ERR_CTX_TASK, \
-                AKIEGUI_ERROR_SITE_AT(AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, \
-                                      #expr, __LINE__), \
-                NULL); \
+            AkieGUI_NotifyAt((code), AKIEGUI_ERR_CTX_TASK, \
+                             AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, \
+                             #expr, __LINE__, NULL); \
         } \
     } while (0)
 
 #define AKIEGUI_CHECK_MSG(expr, code, msg) \
     do { \
         if (!(expr)) { \
-            AkieGUI_NotifyErrorEx((code), AKIEGUI_ERR_CTX_TASK, \
-                AKIEGUI_ERROR_SITE_AT(AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, \
-                                      #expr, __LINE__), \
-                (msg)); \
+            AkieGUI_NotifyAt((code), AKIEGUI_ERR_CTX_TASK, \
+                             AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, \
+                             #expr, __LINE__, (msg)); \
         } \
     } while (0)
 
@@ -207,10 +230,9 @@ const AkieGUI_ErrorInfo *AkieGUI_GetLastErrorInfo(void);
 #define AKIEGUI_ASSERT(cond) \
     do { \
         if (!(cond)) { \
-            AkieGUI_FatalErrorEx(AKIEGUI_ERR_ASSERT, AKIEGUI_ERR_CTX_TASK, \
-                AKIEGUI_ERROR_SITE_AT(AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, \
-                                      #cond, __LINE__), \
-                NULL); \
+            AkieGUI_FatalAt(AKIEGUI_ERR_ASSERT, AKIEGUI_ERR_CTX_TASK, \
+                            AKIEGUI_ERROR_FILE, AKIEGUI_ERROR_FUNC, \
+                            #cond, __LINE__, NULL); \
         } \
     } while (0)
 

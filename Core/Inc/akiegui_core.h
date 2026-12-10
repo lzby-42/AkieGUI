@@ -151,7 +151,7 @@ static inline int AkieGUI_Commit(void) {
     if (g_akiegui.draw_fb == NULL || g_akiegui.send_frame == NULL) {
         return -1;
     }
-    AkieGUI_SendFrame(g_akiegui.draw_fb, g_akiegui.fb_size);
+    AkieGUI_SendFrame((uint8_t *)g_akiegui.draw_fb, g_akiegui.fb_size);
     return 0;
 }
 

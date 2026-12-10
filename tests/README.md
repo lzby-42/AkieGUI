@@ -28,3 +28,7 @@ arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -std=c11 -Os -I. -ICore/Inc \
   -ICommon/Inc -IWidget -IWidget/Button -IWidget/Label -IWidget/Image \
   -IWidget/Progress -IFonts -c tests/port/arm_compile_check.c -o build-tests/port_m4.o
 ```
+
+---
+
+维护（本仓库测试部分）：量子白羊 <2829478110@qq.com>

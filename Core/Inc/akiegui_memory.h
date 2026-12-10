@@ -14,6 +14,7 @@
  * 许可证: Apache 2.0
  * 联系方式: xuelin-sherlyn@outlook.com
  * B站: https://space.bilibili.com/1815675515
+ * 修改部分: 量子白羊 <2829478110@qq.com>
  */
 #ifndef __AKIEGUI_MEMORY_H__
 #define __AKIEGUI_MEMORY_H__

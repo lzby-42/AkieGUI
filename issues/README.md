@@ -12,3 +12,7 @@
 
 > 说明：当前环境未登录 GitHub CLI（`gh auth status` 未认证），因此问题先以
 > 仓库内 Markdown 记录；登录后可逐条转为 GitHub Issue（正文可直接复制）。
+
+---
+
+记录/整理：量子白羊 <2829478110@qq.com>

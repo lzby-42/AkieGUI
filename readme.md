@@ -602,6 +602,9 @@ limitations under the License.
 
 - 邮箱：[xuelin-sherlyn@outlook.com](mailto:xuelin-sherlyn@outlook.com)
 
+- 本仓库修改部分（内存池、绘制裁剪、移植层、错误上下文、测试）：量子白羊
+- 修改部分邮箱：[2829478110@qq.com](mailto:2829478110@qq.com)
+
 - GitHub：https://github.com/Xuelin-Sherlyn/AkieGUI
 
 - Issues：https://github.com/Xuelin-Sherlyn/AkieGUI/issues

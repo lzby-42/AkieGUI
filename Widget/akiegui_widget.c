@@ -91,12 +91,32 @@ void AkieGUI_BackupBackground(void) {
   * @brief	恢复背景
 */
 void AkieGUI_RestoreBackgroundArea(uint16_t x, uint16_t y, uint16_t w, uint16_t h) {
+    uint32_t fb_width;
+    uint32_t fb_height;
+    uint32_t x1, y1;
+    uint32_t bytes_per_pixel;
+    uint32_t offset;
+
     if (!g_backup_fb) {
         AkieGUI_NotifyError(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
         return;
     }
-    uint32_t offset = (y * g_akiegui.fb_width + x) * (g_akiegui.fb_bpp / 8);
-    AkieGUI_SendRegion(x, y, w, h, g_backup_fb + offset);
+
+    fb_width = g_akiegui.fb_width;
+    fb_height = g_akiegui.fb_height;
+    if (fb_width == 0u || fb_height == 0u || w == 0u || h == 0u) return;
+    if (x >= fb_width || y >= fb_height) return;
+
+    x1 = (uint32_t)x + w;
+    y1 = (uint32_t)y + h;
+    if (x1 > fb_width) x1 = fb_width;
+    if (y1 > fb_height) y1 = fb_height;
+    if (x1 <= x || y1 <= y) return;
+
+    bytes_per_pixel = g_akiegui.fb_bpp / 8u;
+    offset = ((uint32_t)y * fb_width + x) * bytes_per_pixel;
+    AkieGUI_SendRegion(x, y, (uint16_t)(x1 - x), (uint16_t)(y1 - y),
+                       g_backup_fb + offset);
 }
 
 /**

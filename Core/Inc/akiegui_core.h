@@ -20,6 +20,7 @@
 
 #include "akiegui_config.h"
 #include "akiegui_memory.h"
+#include <stddef.h>
 
 /* ============= 图形库主结构 ============= */
 typedef struct {
@@ -146,6 +147,9 @@ static inline void AkieGUI_SwapBuffer(void) {
  * @brief 提交整帧到屏幕
  */
 static inline int AkieGUI_Commit(void) {
+    if (g_akiegui.draw_fb == NULL || g_akiegui.send_frame == NULL) {
+        return -1;
+    }
     AkieGUI_SendFrame(g_akiegui.draw_fb, g_akiegui.fb_size);
     return 0;
 }
@@ -154,6 +158,7 @@ static inline int AkieGUI_Commit(void) {
  * @brief 提交区域到屏幕
  */
 static inline int AkieGUI_CommitRegion(uint16_t x, uint16_t y, uint16_t w, uint16_t h) {
+    if (g_akiegui.draw_fb == NULL || g_akiegui.fb_width == 0u || g_akiegui.fb_height == 0u) return -1;
     if (x >= g_akiegui.fb_width || y >= g_akiegui.fb_height) return -1;
     if (x + w > g_akiegui.fb_width) w = g_akiegui.fb_width - x;
     if (y + h > g_akiegui.fb_height) h = g_akiegui.fb_height - y;
@@ -163,7 +168,7 @@ static inline int AkieGUI_CommitRegion(uint16_t x, uint16_t y, uint16_t w, uint1
     uint32_t offset = (y * g_akiegui.fb_width + x) * bytes_per_pixel;
 
     // 一次发送整个矩形区域
-    AkieGUI_SendRegion(x, y, w, h, g_akiegui.draw_fb + offset);
+    AkieGUI_SendRegion(x, y, w, h, (uint8_t *)g_akiegui.draw_fb + offset);
     AkieGUI_WaitTE();
 
     return 0;

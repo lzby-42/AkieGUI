@@ -1,6 +1,6 @@
 # Issue 0004：LCD 配置宏不可覆盖，24bpp 静默损坏（P0）
 
-- **状态**：OPEN
+- **状态**：FIXED（`fix/review-p0`）
 - **严重度**：P0（库无法被多配置工程复用；24bpp 打开即越界）
 - **组件**：`akiegui_config.h`、`Common/Inc/akiegui_color.h`
 

@@ -36,6 +36,6 @@
 /* 版本信息 */
 #define AKIEGUI_VERSION_MAJOR    0
 #define AKIEGUI_VERSION_MINOR    8
-#define AKIEGUI_VERSION_PATCH    3
+#define AKIEGUI_VERSION_PATCH    4
 
 #endif

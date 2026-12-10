@@ -114,12 +114,14 @@ AkieGUI_ExitResult AkieGUI_Exit(void);
 
 /* 非终止性错误：通知 OnError(fatal=0)，然后返回。
  * 参数错误/初始化失败使用这个入口；库不会退出。
- * 这是兼容旧代码的入口，不携带源码位置。
+ * 这是“不带源码位置”的既有入口，保留给已有调用方；
+ * 新代码建议使用下方的 AKIEGUI_NOTIFY_ERROR / AKIEGUI_CHECK 宏。
  */
 void AkieGUI_NotifyError(AkieGUI_ErrorCode code, AkieGUI_ErrorContext ctx);
 
 /* 终止性错误：通知 OnError(fatal=1)，内部清理，然后停机。
- * 这是兼容旧代码的入口，不携带源码位置。
+ * 这是“不带源码位置”的既有入口，保留给已有调用方；
+ * 新代码建议使用 AKIEGUI_FATAL_ERROR 宏。
  * ctx=FAULT 时不得调用 OnExit，也不得尝试绘制错误页；
  * 该回调必须满足 async-safe 约束。
  */

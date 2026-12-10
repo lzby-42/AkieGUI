@@ -73,7 +73,7 @@ int main(void) {
     CHECK(g_info.site.file != NULL);
     CHECK(g_info.site.line > 0);
 
-    /* ---- 旧 API 仍可用：无位置信息 ---- */
+    /* ---- 不带位置的既有入口仍可用 ---- */
     g_called = 0;
     AkieGUI_NotifyError(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
     CHECK(g_called == 1);

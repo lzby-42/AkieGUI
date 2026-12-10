@@ -14,7 +14,7 @@ ctest --test-dir build-tests --output-on-failure
 | 测试 | 内容 |
 |------|------|
 | `test_memory` | 内存池：分配/释放/重用/合并/对齐/整池/二次释放/野指针/压力 |
-| `test_error` | OnError 上下文：文件/行号/函数/表达式/用户消息，旧 API 兼容 |
+| `test_error` | OnError 上下文：文件/行号/函数/表达式/用户消息，以及不带位置的既有入口 |
 | `test_fb` | 单缓冲 `FBInit` 后内存池仍可继续分配、`BackupBackground`、`Commit` |
 | `test_fb_double` | 双缓冲初始化、`fb1 != fb2`、`SwapBuffer`、`CommitRegion` |
 | `test_config` | 默认 320×240/16bpp 配置 |

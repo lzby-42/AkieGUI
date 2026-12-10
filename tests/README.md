@@ -18,6 +18,7 @@ ctest --test-dir build-tests --output-on-failure
 | `test_fb` | 单缓冲 `FBInit` 后内存池仍可继续分配、`BackupBackground`、`Commit` |
 | `test_fb_double` | 双缓冲初始化、`fb1 != fb2`、`SwapBuffer`、`CommitRegion` |
 | `test_config` | 默认 320×240/16bpp 配置 |
+| C++ 头文件检查 | `g++ -std=c++11` 编译 `tests/cpp_compile_check.cpp` |
 | `test_config_override` | `-DAKIEGUI_LCD_WIDTH/HEIGHT/BPP` 覆盖为 128×64/32bpp |
 | `config_24_rejected` | `-DAKIEGUI_LCD_BPP=24` 必须编译失败（WILL_FAIL） |
 

@@ -64,6 +64,20 @@ $ErrorActionPreference = 'Stop'
 if (Test-Path -LiteralPath $probePath) { throw 'config_24_rejected: 24bpp unexpectedly compiled' }
 Write-Host '  -> config_24_rejected OK' -ForegroundColor Green
 
+# C++ 头文件兼容检查（g++ 存在时；可用 GXX 环境变量指定路径）
+$gxxPath = $env:GXX
+if (-not $gxxPath) {
+    $gxxCmd = Get-Command g++ -ErrorAction SilentlyContinue
+    if ($gxxCmd) { $gxxPath = $gxxCmd.Source }
+}
+if ($gxxPath) {
+    & $gxxPath -std=c++11 -Wall -Wextra @inc '-include' "$root\tests\host\akiegui_host_port.h" -c "$root\tests\cpp_compile_check.cpp" -o "$out\cpp_compile_check.o"
+    if ($LASTEXITCODE -ne 0) { throw 'C++ header check failed' }
+    Write-Host '  -> C++ header check OK' -ForegroundColor Green
+} else {
+    Write-Host '  -> g++ not found, skip C++ header check' -ForegroundColor Yellow
+}
+
 # ARM 移植层编译检查（工具链存在时；可用 ARM_GCC 环境变量指定路径）
 $armPath = $env:ARM_GCC
 if (-not $armPath) {

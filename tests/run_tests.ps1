@@ -1,5 +1,6 @@
-﻿# AkieGUI host tests (direct GCC/Clang, no CMake required)
-# Usage: pwsh tests/run_tests.ps1
+﻿# AkieGUI 主机测试（直接调用 GCC/Clang，不依赖 CMake）
+# 用法：pwsh tests/run_tests.ps1
+# 编码：本文件必须保存为 UTF-8 with BOM，Windows PowerShell 5 才能正确解析中文注释
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -54,7 +55,7 @@ Build-And-Run 'test_fb_double' @('-DAkieGUI_DOUBLE_BUFFER_MODE=1')
 Build-And-Run 'test_config'
 Build-And-Run 'test_config_override' @('-DAkieGUI_LCD_WIDTH=128', '-DAkieGUI_LCD_HEIGHT=64', '-DAkieGUI_LCD_BPP=32', '-DAKI_CONFIG_TEST_OVERRIDE=1') 'test_config'
 
-# 24bpp must fail to compile
+# 24bpp 必须编译失败：以目标文件是否生成判定，避免 PowerShell 把预期错误当成脚本失败
 $probePath = Join-Path -Path $out -ChildPath 'config_24_probe.o'
 Remove-Item -LiteralPath $probePath -ErrorAction SilentlyContinue
 $ErrorActionPreference = 'SilentlyContinue'
@@ -63,7 +64,7 @@ $ErrorActionPreference = 'Stop'
 if (Test-Path -LiteralPath $probePath) { throw 'config_24_rejected: 24bpp unexpectedly compiled' }
 Write-Host '  -> config_24_rejected OK' -ForegroundColor Green
 
-# ARM port compile check (optional; set ARM_GCC to toolchain path)
+# ARM 移植层编译检查（工具链存在时；可用 ARM_GCC 环境变量指定路径）
 $armPath = $env:ARM_GCC
 if (-not $armPath) {
     $armCmd = Get-Command arm-none-eabi-gcc -ErrorAction SilentlyContinue

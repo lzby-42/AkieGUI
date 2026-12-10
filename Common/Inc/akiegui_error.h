@@ -20,6 +20,17 @@
  *   AKIEGUI_FATAL_ERROR 宏，宏会在调用点捕获位置；外部代码也可使用
  *   AkieGUI_NotifyErrorEx / AkieGUI_FatalErrorEx 显式传入位置与消息。
  *
+ * 典型用法：
+ *   static void on_error(const AkieGUI_ErrorInfo *info, void *user) {
+ *       log_info("%s:%ld %s(): %s",
+ *                info->site.file_name ? info->site.file_name : "?",
+ *                (long)info->site.line,
+ *                info->site.func ? info->site.func : "?",
+ *                info->msg ? info->msg : "");
+ *   }
+ *
+ *   AKIEGUI_CHECK_MSG(fp != NULL, AKIEGUI_ERR_APP, "打开文件失败");
+ *
  * 许可证: Apache 2.0
  * 联系方式: xuelin-sherlyn@outlook.com
  * B站: https://space.bilibili.com/1815675515

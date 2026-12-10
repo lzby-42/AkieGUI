@@ -59,7 +59,7 @@ int main(void) {
 
     /* ---- 最近一次完整错误信息 ---- */
     last = AkieGUI_GetLastErrorInfo();
-    CHECK(last == &g_info || last->code == g_info.code);
+    CHECK(last->code == g_info.code);
     CHECK(last->site.line == g_expected_line);
     CHECK(AkieGUI_GetLastError() == AKIEGUI_ERR_PARAM);
 

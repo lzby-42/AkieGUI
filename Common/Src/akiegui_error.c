@@ -105,6 +105,14 @@ const AkieGUI_ErrorInfo *AkieGUI_GetLastErrorInfo(void) {
     return &g_last_info;
 }
 
+/* 终止性错误的统一收尾：任务上下文可安全清控件，然后停机。 */
+static void fatal_cleanup(AkieGUI_ErrorContext ctx) {
+    if (ctx == AKIEGUI_ERR_CTX_TASK) {
+        AkieGUI_Widget_RemoveAll();
+    }
+    AkieGUI_HALT();
+}
+
 void AkieGUI_NotifyError(AkieGUI_ErrorCode code, AkieGUI_ErrorContext ctx) {
     if (code == AKIEGUI_ERR_NONE) return;
     report_error(code, ctx, NULL, NULL, 0u);
@@ -118,24 +126,13 @@ void AkieGUI_NotifyErrorEx(AkieGUI_ErrorCode code, AkieGUI_ErrorContext ctx,
 
 void AkieGUI_FatalError(AkieGUI_ErrorCode code, AkieGUI_ErrorContext ctx) {
     report_error(code, ctx, NULL, NULL, 1u);
-
-    /* 只有任务上下文可以安全碰控件链表；ISR/FAULT 只记录并停机 */
-    if (ctx == AKIEGUI_ERR_CTX_TASK) {
-        AkieGUI_Widget_RemoveAll();
-    }
-
-    AkieGUI_HALT();
+    fatal_cleanup(ctx);
 }
 
 void AkieGUI_FatalErrorEx(AkieGUI_ErrorCode code, AkieGUI_ErrorContext ctx,
                           const AkieGUI_ErrorSite *site, const char *msg) {
     report_error(code, ctx, site, msg, 1u);
-
-    if (ctx == AKIEGUI_ERR_CTX_TASK) {
-        AkieGUI_Widget_RemoveAll();
-    }
-
-    AkieGUI_HALT();
+    fatal_cleanup(ctx);
 }
 
 AkieGUI_ExitResult AkieGUI_Exit(void) {

@@ -44,6 +44,7 @@ function(akiegui_add_test name source)
 endfunction()
 
 akiegui_add_test(test_memory test_memory.c)
+akiegui_add_test(test_error test_error.c)
 akiegui_add_test(test_draw test_draw.c)
 akiegui_add_test(test_fb test_fb.c)
 akiegui_add_test(test_fb_double test_fb_double.c)

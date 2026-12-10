@@ -53,7 +53,7 @@ int AkieGUI_MemInit(void *start, uint32_t size) {
     AkieGUI_ENTER_CRITICAL(primask);
     if (g_frtos_used != 0u) {
         AkieGUI_EXIT_CRITICAL(primask);
-        AkieGUI_NotifyError(AKIEGUI_ERR_INIT, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_INIT, AKIEGUI_ERR_CTX_TASK);
         return -1;
     }
     g_frtos_used = 0;
@@ -79,7 +79,7 @@ void* AkieGUI_MemAllocAlign(uint32_t size, uint32_t align) {
         align = (uint32_t)AkieGUI_ALIGN;
     }
     if (align > AKIEGUI_MEM_ALIGN) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
         return NULL;
     }
     if (align < (uint32_t)sizeof(void *)) {
@@ -88,7 +88,7 @@ void* AkieGUI_MemAllocAlign(uint32_t size, uint32_t align) {
 
     total = (size_t)size + (size_t)align - 1u + sizeof(AkieGUI_Frtos_Header_T);
     if (total > (size_t)0xFFFFFFFFu - sizeof(AkieGUI_Frtos_Header_T)) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_MEMORY, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_MEMORY, AKIEGUI_ERR_CTX_TASK);
         return NULL;
     }
 
@@ -116,7 +116,7 @@ void* AkieGUI_MemCalloc(uint32_t nmemb, uint32_t size) {
     void *ptr;
 
     if (nmemb != 0u && size > (0xFFFFFFFFu / nmemb)) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
         return NULL;
     }
     total = nmemb * size;
@@ -137,7 +137,7 @@ void AkieGUI_MemFree(void *ptr) {
     hdr = (AkieGUI_Frtos_Header_T *)((uint8_t *)ptr - sizeof(AkieGUI_Frtos_Header_T));
     if (hdr->magic != AKIEGUI_FRTOS_MAGIC) {
         AkieGUI_EXIT_CRITICAL(primask);
-        AkieGUI_NotifyError(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
         return;
     }
     hdr->magic = 0u;
@@ -223,11 +223,11 @@ int AkieGUI_MemInit(void *start, uint32_t size) {
     uint32_t primask;
 
     if (start == NULL) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_INIT, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_INIT, AKIEGUI_ERR_CTX_TASK);
         return -1;
     }
     if (g_mem_inited) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_INIT, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_INIT, AKIEGUI_ERR_CTX_TASK);
         return -1;
     }
 
@@ -236,14 +236,14 @@ int AkieGUI_MemInit(void *start, uint32_t size) {
               ~((uintptr_t)AKIEGUI_MEM_ALIGN - 1u);
     overhead = (uint32_t)(aligned - raw);
     if (size <= overhead) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_INIT, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_INIT, AKIEGUI_ERR_CTX_TASK);
         return -1;
     }
 
     usable = size - overhead;
     usable &= ~(AKIEGUI_MEM_ALIGN - 1u);
     if (usable < AKIEGUI_MEM_HDR_SIZE + AKIEGUI_MEM_MIN_PAYLOAD) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_INIT, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_INIT, AKIEGUI_ERR_CTX_TASK);
         return -1;
     }
 
@@ -285,7 +285,7 @@ void* AkieGUI_MemAllocAlign(uint32_t size, uint32_t align) {
         align = (uint32_t)AkieGUI_ALIGN;
     }
     if (align > AKIEGUI_MEM_ALIGN) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
         return NULL;
     }
     if (!g_mem_inited) return NULL;
@@ -300,7 +300,7 @@ void* AkieGUI_MemAllocAlign(uint32_t size, uint32_t align) {
     while (cur != NULL) {
         if (cur->magic != AKIEGUI_MEM_MAGIC_FREE || cur->used != 0u) {
             AkieGUI_EXIT_CRITICAL(primask);
-            AkieGUI_NotifyError(AKIEGUI_ERR_ASSERT, AKIEGUI_ERR_CTX_TASK);
+            AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_ASSERT, AKIEGUI_ERR_CTX_TASK);
             return NULL;
         }
         if (cur->size >= need) break;
@@ -344,7 +344,7 @@ void* AkieGUI_MemCalloc(uint32_t nmemb, uint32_t size) {
     void *ptr;
 
     if (nmemb != 0u && size > (0xFFFFFFFFu / nmemb)) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
         return NULL;
     }
     total = nmemb * size;
@@ -364,7 +364,7 @@ void AkieGUI_MemFree(void *ptr) {
 
     if (ptr == NULL) return;
     if (!g_mem_inited) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
         return;
     }
 
@@ -376,7 +376,7 @@ void AkieGUI_MemFree(void *ptr) {
     /* 指针是否落在本内存池内（不信任调用者） */
     if (block_addr < pool_start ||
         block_addr + AKIEGUI_MEM_HDR_SIZE > pool_end) {
-        AkieGUI_NotifyError(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
         return;
     }
 
@@ -385,7 +385,7 @@ void AkieGUI_MemFree(void *ptr) {
         block->size == 0u || block->size > g_mem.pool_size ||
         block_addr + AKIEGUI_MEM_HDR_SIZE + block->size > pool_end) {
         AkieGUI_EXIT_CRITICAL(primask);
-        AkieGUI_NotifyError(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
         return;
     }
 

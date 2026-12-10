@@ -1,6 +1,7 @@
 # Issue 0001：内存池在第一次分配后失效（P0）
 
-- **状态**：OPEN
+- **状态**：FIXED（fork）；上游 [#7](https://github.com/Xuelin-Sherlyn/AkieGUI/issues/7) 已关闭
+  （PR #6 修复主要症状，剩余问题见 [0005](0005-memory-pool-remaining.md) / 上游 #11）
 - **严重度**：P0（会导致停机、死循环、内存破坏）
 - **组件**：`Core/Src/akiegui_memory.c`、`Core/Inc/akiegui_memory.h`
 - **发现方式**：代码审查 + 主机端可复现测试（GCC 14.2 / MinGW-w64，-O0 -g）
@@ -94,6 +95,18 @@ Thread 1 received signal SIGSEGV, Segmentation fault.
 - `tests/test_fb.c`：`FBInit()` 后还能继续分配（原缺陷下必然失败）。
 - `tests/test_fb_double.c`：双缓冲初始化成功且 `fb1 != fb2`，`SwapBuffer` 生效。
 - 不改变公开 API 行为（除重复 `MemInit` 由静默成功改为返回错误）。
+
+## 上游同步（2026-12-10）
+
+在合并上游 master `1f3cb33f`（PR #6 `eaccff5e`）时复核本 issue：
+
+- ✅ “只能分配一次”已修复（连续 3 次 `MemAlloc(100)` 均成功）；
+- ✅ “释放后死循环”已修复；
+- ✅ 裸机 64 位对齐已修复（`AkieGUI_ALIGN_UP` 使用 `uintptr_t` 掩码）；
+- ⚠️ 仍存在对齐填充/块头记账未完全回收、无相邻块合并、FreeRTOS 分支
+  `p[-1]`/32 位掩码等问题 → 已同步为上游 #11，本地见 [0005](0005-memory-pool-remaining.md)。
+
+上游 #7 已关闭；fork 仍保留完整内存池重写。
 
 ## 修复记录
 

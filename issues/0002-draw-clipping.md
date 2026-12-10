@@ -1,6 +1,7 @@
 # Issue 0002：绘制没有裁剪，公开 API 可写越帧缓冲（P0）
 
 - **状态**：FIXED（`fix/review-p0`，见文末验收记录）
+- **上游 issue**：[#8](https://github.com/Xuelin-Sherlyn/AkieGUI/issues/8)（OPEN）
 - **严重度**：P0（内存破坏；贴边控件必现）
 - **组件**：`Common/Src/akiegui_draw.c`、`Widget/Image/akiegui_image.c`、
   `Widget/akiegui_widget.c`、`Core/Inc/akiegui_core.h`

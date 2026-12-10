@@ -1,6 +1,7 @@
 # Issue 0003：移植层硬编码 STM32H7，与“高可移植”承诺不符（P0）
 
 - **状态**：FIXED（`fix/review-p0`）
+- **上游 issue**：[#9](https://github.com/Xuelin-Sherlyn/AkieGUI/issues/9)（OPEN）
 - **严重度**：P0（非 STM32H7 的 Cortex-M 直接编译失败；违背 README 的平台承诺）
 - **组件**：`Common/Inc/akiegui_port.h`
 

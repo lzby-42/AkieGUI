@@ -1,0 +1,12 @@
+# build outputs
+/build-tests/
+/build-tests-cmake/
+/build-desktop/
+/build-desktop-*/
+/build-win32/
+/build-win32-*/
+frame*.bmp
+
+# local scratch
+/.review-git/
+/.review-build/

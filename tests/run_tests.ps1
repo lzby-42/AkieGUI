@@ -1,0 +1,83 @@
+﻿# AkieGUI 主机测试（直接调用 GCC/Clang，不依赖 CMake）
+# 用法：pwsh tests/run_tests.ps1
+$ErrorActionPreference = 'Stop'
+
+$root = Split-Path -Parent $PSScriptRoot
+$out = Join-Path $root 'build-tests'
+New-Item -ItemType Directory -Force $out | Out-Null
+
+$gcc = if ($env:CC) { $env:CC } else { 'gcc' }
+$inc = @(
+    "-I$root",
+    "-I$root\Core\Inc",
+    "-I$root\Common\Inc",
+    "-I$root\Widget",
+    "-I$root\Widget\Button",
+    "-I$root\Widget\Label",
+    "-I$root\Widget\Image",
+    "-I$root\Widget\Progress",
+    "-I$root\Fonts"
+)
+$lib = @(
+    "$root\Core\Src\akiegui_core.c",
+    "$root\Core\Src\akiegui_memory.c",
+    "$root\Common\Src\akiegui_error.c",
+    "$root\Common\Src\akiegui_draw.c",
+    "$root\Common\Src\akiegui_touch.c",
+    "$root\Widget\akiegui_widget.c",
+    "$root\Widget\Button\akiegui_button.c",
+    "$root\Widget\Label\akiegui_label.c",
+    "$root\Widget\Image\akiegui_image.c",
+    "$root\Widget\Progress\akiegui_progress.c",
+    "$root\Fonts\akiegui_font_ascii.c"
+)
+
+function Build-And-Run([string]$name, [string[]]$defs = @(), [string]$sourceName = '') {
+    if (-not $sourceName) { $sourceName = $name }
+    $exe = Join-Path $out "$name.exe"
+    $gccArgs = @('-std=c11', '-g', '-O0', '-Wall', '-Wextra',
+              '-Wno-unused-parameter', '-Wno-sign-compare') + $defs + $inc +
+            @('-include', "$root\tests\host\akiegui_host_port.h",
+              "$root\tests\$sourceName.c") + $lib + @('-o', $exe)
+    & $gcc @gccArgs
+    if ($LASTEXITCODE -ne 0) { throw "compile failed: $name" }
+    & $exe
+    if ($LASTEXITCODE -ne 0) { throw "test failed: $name" }
+    Write-Host "  -> $name OK" -ForegroundColor Green
+}
+
+Build-And-Run 'test_memory'
+Build-And-Run 'test_draw'
+Build-And-Run 'test_fb'
+Build-And-Run 'test_fb_double' @('-DAkieGUI_DOUBLE_BUFFER_MODE=1')
+Build-And-Run 'test_config'
+Build-And-Run 'test_config_override' @('-DAkieGUI_LCD_WIDTH=128', '-DAkieGUI_LCD_HEIGHT=64', '-DAkieGUI_LCD_BPP=32', '-DAKI_CONFIG_TEST_OVERRIDE=1') 'test_config'
+
+# 24bpp 必须编译失败（预期错误输出，不算脚本失败）
+$probePath = Join-Path -Path $out -ChildPath 'config_24_probe.o'
+Remove-Item -LiteralPath $probePath -ErrorAction SilentlyContinue
+$ErrorActionPreference = 'SilentlyContinue'
+& $gcc @inc '-DAkieGUI_LCD_BPP=24' '-c' "$root\tests\config_24_probe.c" '-o' $probePath 2> $null
+$ErrorActionPreference = 'Stop'
+if (Test-Path -LiteralPath $probePath) { throw 'config_24_rejected: 24bpp unexpectedly compiled' }
+Write-Host '  -> config_24_rejected OK' -ForegroundColor Green
+
+# ARM 移植层编译检查（工具链存在时；可用 ARM_GCC 环境变量指定路径）
+$armPath = $env:ARM_GCC
+if (-not $armPath) {
+    $armCmd = Get-Command arm-none-eabi-gcc -ErrorAction SilentlyContinue
+    if ($armCmd) { $armPath = $armCmd.Source }
+}
+if ($armPath) {
+    foreach ($cpu in @('cortex-m0', 'cortex-m4', 'cortex-m33')) {
+        $armArgs = @("-mcpu=$cpu", '-mthumb', '-std=c11', '-Os') + $inc + @(
+            '-c', "$root\tests\port\arm_compile_check.c", '-o', "$out\port_$cpu.o")
+        & $armPath @armArgs
+        if ($LASTEXITCODE -ne 0) { throw "arm port check failed: $cpu" }
+        Write-Host "  -> port check $cpu OK" -ForegroundColor Green
+    }
+} else {
+    Write-Host '  -> arm-none-eabi-gcc not found, skip ARM port check' -ForegroundColor Yellow
+}
+
+Write-Host 'ALL TESTS PASSED' -ForegroundColor Green

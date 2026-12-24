@@ -2,6 +2,7 @@
  * 所有绘制入口都不能写越帧缓冲；控件/图片/背景恢复同样要裁剪。 */
 #include "akiegui.h"
 #include "akiegui_draw.h"
+#include "akiegui_font_chinese.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -161,6 +162,19 @@ int main(void) {
     CHECK(g_region_w == 20u);
     CHECK(g_region_h == 10u);
     AkieGUI_Widget_DeInit();
+
+    /* ---- 中文字库 GBK 查表与绘制回归 ---- */
+    memset(g_fb, 0, sizeof(g_fb));
+    akiegui_draw_chinese_char(g_fb, 10, 10, "\xB9\xFE", 0xFFFFu, 0x0000u, 0u, &Chinese_20x20);
+    {
+        int ch_pixels = 0;
+        for (int row = 10; row < 30; row++) {
+            for (int col = 10; col < 30; col++) {
+                if (g_fb[row * W + col] == 0xFFFFu) ch_pixels++;
+            }
+        }
+        CHECK(ch_pixels > 0);
+    }
 
     if (g_failures == 0) {
         printf("test_draw: OK\n");

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.21)
 project(akiegui_tests C)
 
 set(CMAKE_C_STANDARD 11)
@@ -19,6 +19,7 @@ set(AKIEGUI_LIB_SOURCES
     ${AKIEGUI_ROOT}/Widget/Image/akiegui_image.c
     ${AKIEGUI_ROOT}/Widget/Progress/akiegui_progress.c
     ${AKIEGUI_ROOT}/Fonts/akiegui_font_ascii.c
+    ${AKIEGUI_ROOT}/Fonts/akiegui_font_chinese.c
 )
 
 set(AKIEGUI_INCLUDES
@@ -78,4 +79,5 @@ else()
                 -c ${CMAKE_CURRENT_LIST_DIR}/config_24_probe.c
                 -o ${CMAKE_CURRENT_BINARY_DIR}/config_24_probe.o)
 endif()
-set_tests_properties(config_24_rejected PROPERTIES WILL_FAIL TRUE)
+set_tests_properties(config_24_rejected PROPERTIES
+    PASS_REGULAR_EXPRESSION "AkieGUI_LCD_BPP")

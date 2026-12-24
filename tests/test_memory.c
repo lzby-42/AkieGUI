@@ -7,8 +7,8 @@
 
 #define POOL_SIZE (64u * 1024u)
 
-static uint8_t g_pool[POOL_SIZE + 64u] __attribute__((aligned(32)));
-static uint8_t g_pool2[32u * 1024u + 64u] __attribute__((aligned(32)));
+static _Alignas(32) uint8_t g_pool[POOL_SIZE + 64u];
+static _Alignas(32) uint8_t g_pool2[32u * 1024u + 64u];
 static int g_failures;
 
 #define CHECK(cond)                                                          \

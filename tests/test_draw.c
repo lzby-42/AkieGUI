@@ -11,8 +11,8 @@
 #define H 240
 #define GUARD 32768
 
-static uint16_t g_fb[W * H + GUARD] __attribute__((aligned(32)));
-static uint8_t g_pool[512u * 1024u + 64u] __attribute__((aligned(32)));
+static _Alignas(32) uint16_t g_fb[W * H + GUARD];
+static _Alignas(32) uint8_t g_pool[512u * 1024u + 64u];
 static int g_failures;
 static uint16_t g_region_w;
 static uint16_t g_region_h;

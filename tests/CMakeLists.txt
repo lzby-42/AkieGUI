@@ -37,9 +37,15 @@ set(AKIEGUI_INCLUDES
 function(akiegui_add_test name source)
     add_executable(${name} ${source} ${AKIEGUI_LIB_SOURCES})
     target_include_directories(${name} PRIVATE ${AKIEGUI_INCLUDES})
-    target_compile_options(${name} PRIVATE
-        -include ${CMAKE_CURRENT_LIST_DIR}/host/akiegui_host_port.h
-        -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare)
+    if(MSVC)
+        target_compile_options(${name} PRIVATE
+            "/FI${CMAKE_CURRENT_LIST_DIR}/host/akiegui_host_port.h"
+            /W3 /wd4100 /wd4018 /utf-8)
+    else()
+        target_compile_options(${name} PRIVATE
+            -include ${CMAKE_CURRENT_LIST_DIR}/host/akiegui_host_port.h
+            -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare)
+    endif()
     add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
@@ -59,9 +65,17 @@ target_compile_definitions(test_config_override PRIVATE
     AKI_CONFIG_TEST_OVERRIDE=1)
 
 # 24bpp 必须被配置层拒绝：编译失败才算通过（Issue 0004）
-add_test(NAME config_24_rejected
-    COMMAND ${CMAKE_C_COMPILER} -std=c11 -DAkieGUI_LCD_BPP=24
-            -I${AKIEGUI_ROOT}
-            -c ${CMAKE_CURRENT_LIST_DIR}/config_24_probe.c
-            -o ${CMAKE_CURRENT_BINARY_DIR}/config_24_probe.o)
+if(MSVC)
+    add_test(NAME config_24_rejected
+        COMMAND ${CMAKE_C_COMPILER} /nologo /std:c11 /DAkieGUI_LCD_BPP=24
+                /I${AKIEGUI_ROOT}
+                /c ${CMAKE_CURRENT_LIST_DIR}/config_24_probe.c
+                /Fo${CMAKE_CURRENT_BINARY_DIR}/config_24_probe.obj)
+else()
+    add_test(NAME config_24_rejected
+        COMMAND ${CMAKE_C_COMPILER} -std=c11 -DAkieGUI_LCD_BPP=24
+                -I${AKIEGUI_ROOT}
+                -c ${CMAKE_CURRENT_LIST_DIR}/config_24_probe.c
+                -o ${CMAKE_CURRENT_BINARY_DIR}/config_24_probe.o)
+endif()
 set_tests_properties(config_24_rejected PROPERTIES WILL_FAIL TRUE)

@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static uint8_t g_pool[512u * 1024u + 64u] __attribute__((aligned(32)));
+static _Alignas(32) uint8_t g_pool[512u * 1024u + 64u];
 static int g_frames;
 static int g_regions;
 static int g_failures;

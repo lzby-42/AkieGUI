@@ -102,7 +102,7 @@ static void build_widgets(void) {
         92, 60, "AkieGUI Win32", RGB888(0xFFFFFFFF), AKIEGUI_TRANSP, &ASCII_10x20));
 
     g_status = AkieGUI_Label_Create(
-        92, 88, "Ready", RGB888(0xFFB0BEC5), AKIEGUI_TRANSP, &ASCII_8x16);
+        92, 88, "Ready  ", RGB888(0xFFB0BEC5), RGB888(0xFF102027), &ASCII_8x16);
     AkieGUI_Widget_Add(g_status);
 
     AkieGUI_Widget_Add(AkieGUI_Label_Create(

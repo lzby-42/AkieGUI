@@ -34,7 +34,7 @@
 typedef char akiegui_mem_header_size_check[
     (sizeof(AkieGUI_Mem_Block_T) == AKIEGUI_MEM_HDR_SIZE) ? 1 : -1];
 
-#if AkieGUI_USE_FREERTOS
+#if AKIEGUI_USE_FREERTOS
 /* ================= FreeRTOS 堆 ================= */
 #define AKIEGUI_FRTOS_MAGIC 0xA1C0BEEFu
 
@@ -77,7 +77,7 @@ void* AkieGUI_MemAllocAlign(uint32_t size, uint32_t align) {
     if (size == 0u) return NULL;
 
     if (align == 0u || (align & (align - 1u)) != 0u) {
-        align = (uint32_t)AkieGUI_ALIGN;
+        align = (uint32_t)AKIEGUI_ALIGN;
     }
     if (align > AKIEGUI_MEM_ALIGN) {
         AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
@@ -172,7 +172,7 @@ uint32_t AkieGUI_MemGetFree(void) {
 #endif
 }
 
-#else /* !AkieGUI_USE_FREERTOS */
+#else /* !AKIEGUI_USE_FREERTOS */
 /* ================= 裸机静态内存池 ================= */
 
 static AkieGUI_Mem_T g_mem;
@@ -253,7 +253,7 @@ int AkieGUI_MemInit(void *start, uint32_t size) {
     g_mem.pool_start = (uint8_t *)aligned;
     g_mem.pool_size = usable;
     g_mem.used_size = 0u;
-    g_mem.block_count = 1u; /* 初始只有一个空闲块 */
+    g_mem.block_count = 0u; /* 已分配块数量 */
 
     first = (AkieGUI_Mem_Block_T *)aligned;
     first->next = NULL;
@@ -270,7 +270,7 @@ int AkieGUI_MemInit(void *start, uint32_t size) {
 }
 
 void* AkieGUI_MemAlloc(uint32_t size) {
-    return AkieGUI_MemAllocAlign(size, (uint32_t)AkieGUI_ALIGN);
+    return AkieGUI_MemAllocAlign(size, (uint32_t)AKIEGUI_ALIGN);
 }
 
 void* AkieGUI_MemAllocAlign(uint32_t size, uint32_t align) {
@@ -283,7 +283,7 @@ void* AkieGUI_MemAllocAlign(uint32_t size, uint32_t align) {
     if (size == 0u) return NULL;
 
     if (align == 0u || (align & (align - 1u)) != 0u) {
-        align = (uint32_t)AkieGUI_ALIGN;
+        align = (uint32_t)AKIEGUI_ALIGN;
     }
     if (align > AKIEGUI_MEM_ALIGN) {
         AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
@@ -417,4 +417,4 @@ uint32_t AkieGUI_MemGetUsed(void) {
     return used_size;
 }
 
-#endif /* AkieGUI_USE_FREERTOS */
+#endif /* AKIEGUI_USE_FREERTOS */

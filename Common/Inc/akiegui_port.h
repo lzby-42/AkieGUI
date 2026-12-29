@@ -87,7 +87,7 @@
 #endif
 
 /* ===== 临界区保护 ===== */
-#if AkieGUI_USE_FREERTOS
+#if AKIEGUI_USE_FREERTOS
     /* FreeRTOS：使用 OS 自带的临界区 */
     #include "FreeRTOS.h"
     #include "task.h"

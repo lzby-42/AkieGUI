@@ -56,29 +56,36 @@ akiegui_add_test(test_draw test_draw.c)
 akiegui_add_test(test_zorder test_zorder.c)
 akiegui_add_test(test_fb test_fb.c)
 akiegui_add_test(test_fb_double test_fb_double.c)
-target_compile_definitions(test_fb_double PRIVATE AkieGUI_DOUBLE_BUFFER_MODE=1)
+target_compile_definitions(test_fb_double PRIVATE AKIEGUI_DOUBLE_BUFFER_MODE=1)
 
 akiegui_add_test(test_config test_config.c)
+akiegui_add_test(test_config_24 test_config.c)
+target_compile_definitions(test_config_24 PRIVATE
+    AKIEGUI_LCD_WIDTH=64
+    AKIEGUI_LCD_HEIGHT=32
+    AKIEGUI_LCD_BPP=24
+    AKI_CONFIG_TEST_24BPP=1)
+
 akiegui_add_test(test_config_override test_config.c)
 target_compile_definitions(test_config_override PRIVATE
-    AkieGUI_LCD_WIDTH=128
-    AkieGUI_LCD_HEIGHT=64
-    AkieGUI_LCD_BPP=32
+    AKIEGUI_LCD_WIDTH=128
+    AKIEGUI_LCD_HEIGHT=64
+    AKIEGUI_LCD_BPP=32
     AKI_CONFIG_TEST_OVERRIDE=1)
 
-# 24bpp 必须被配置层拒绝：编译失败才算通过（Issue 0004）
+# 非法 BPP（如 8bpp）必须被配置层拒绝：编译失败才算通过（Issue 0004）
 if(MSVC)
-    add_test(NAME config_24_rejected
-        COMMAND ${CMAKE_C_COMPILER} /nologo /std:c11 /DAkieGUI_LCD_BPP=24
+    add_test(NAME config_invalid_bpp_rejected
+        COMMAND ${CMAKE_C_COMPILER} /nologo /std:c11 /DAKIEGUI_LCD_BPP=8
                 /I${AKIEGUI_ROOT}
                 /c ${CMAKE_CURRENT_LIST_DIR}/config_24_probe.c
-                /Fo${CMAKE_CURRENT_BINARY_DIR}/config_24_probe.obj)
+                /Fo${CMAKE_CURRENT_BINARY_DIR}/config_invalid_bpp_probe.obj)
 else()
-    add_test(NAME config_24_rejected
-        COMMAND ${CMAKE_C_COMPILER} -std=c11 -DAkieGUI_LCD_BPP=24
+    add_test(NAME config_invalid_bpp_rejected
+        COMMAND ${CMAKE_C_COMPILER} -std=c11 -DAKIEGUI_LCD_BPP=8
                 -I${AKIEGUI_ROOT}
                 -c ${CMAKE_CURRENT_LIST_DIR}/config_24_probe.c
-                -o ${CMAKE_CURRENT_BINARY_DIR}/config_24_probe.o)
+                -o ${CMAKE_CURRENT_BINARY_DIR}/config_invalid_bpp_probe.o)
 endif()
-set_tests_properties(config_24_rejected PROPERTIES
-    PASS_REGULAR_EXPRESSION "AkieGUI_LCD_BPP")
+set_tests_properties(config_invalid_bpp_rejected PROPERTIES
+    PASS_REGULAR_EXPRESSION "AKIEGUI_LCD_BPP")

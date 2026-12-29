@@ -38,7 +38,7 @@ int main(void) {
     uint32_t initial_free;
 
     setvbuf(stdout, NULL, _IONBF, 0);
-    CHECK(AkieGUI_DOUBLE_BUFFER_MODE == AkieGUI_DOUBLE_BUFFER_EN);
+    CHECK(AKIEGUI_DOUBLE_BUFFER_MODE == AKIEGUI_DOUBLE_BUFFER_EN);
 
     CHECK(AkieGUI_MemInit(g_pool, sizeof(g_pool)) == 0);
     initial_free = AkieGUI_MemGetFree();

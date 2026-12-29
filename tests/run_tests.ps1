@@ -30,7 +30,8 @@ $lib = @(
     "$root\Widget\Label\akiegui_label.c",
     "$root\Widget\Image\akiegui_image.c",
     "$root\Widget\Progress\akiegui_progress.c",
-    "$root\Fonts\akiegui_font_ascii.c"
+    "$root\Fonts\akiegui_font_ascii.c",
+    "$root\Fonts\akiegui_font_chinese.c"
 )
 
 function Build-And-Run([string]$name, [string[]]$defs = @(), [string]$sourceName = '') {
@@ -50,19 +51,21 @@ function Build-And-Run([string]$name, [string[]]$defs = @(), [string]$sourceName
 Build-And-Run 'test_memory'
 Build-And-Run 'test_error'
 Build-And-Run 'test_draw'
+Build-And-Run 'test_zorder'
 Build-And-Run 'test_fb'
-Build-And-Run 'test_fb_double' @('-DAkieGUI_DOUBLE_BUFFER_MODE=1')
+Build-And-Run 'test_fb_double' @('-DAKIEGUI_DOUBLE_BUFFER_MODE=1')
 Build-And-Run 'test_config'
-Build-And-Run 'test_config_override' @('-DAkieGUI_LCD_WIDTH=128', '-DAkieGUI_LCD_HEIGHT=64', '-DAkieGUI_LCD_BPP=32', '-DAKI_CONFIG_TEST_OVERRIDE=1') 'test_config'
+Build-And-Run 'test_config_24' @('-DAKIEGUI_LCD_WIDTH=64', '-DAKIEGUI_LCD_HEIGHT=32', '-DAKIEGUI_LCD_BPP=24', '-DAKI_CONFIG_TEST_24BPP=1') 'test_config'
+Build-And-Run 'test_config_override' @('-DAKIEGUI_LCD_WIDTH=128', '-DAKIEGUI_LCD_HEIGHT=64', '-DAKIEGUI_LCD_BPP=32', '-DAKI_CONFIG_TEST_OVERRIDE=1') 'test_config'
 
-# 24bpp 必须编译失败：以目标文件是否生成判定，避免 PowerShell 把预期错误当成脚本失败
-$probePath = Join-Path -Path $out -ChildPath 'config_24_probe.o'
+# 非法 BPP（如 8bpp）必须编译失败：以目标文件是否生成判定，避免 PowerShell 把预期错误当成脚本失败
+$probePath = Join-Path -Path $out -ChildPath 'config_invalid_bpp_probe.o'
 Remove-Item -LiteralPath $probePath -ErrorAction SilentlyContinue
 $ErrorActionPreference = 'SilentlyContinue'
-& $gcc @inc '-DAkieGUI_LCD_BPP=24' '-c' "$root\tests\config_24_probe.c" '-o' $probePath 2> $null
+& $gcc @inc '-DAKIEGUI_LCD_BPP=8' '-c' "$root\tests\config_24_probe.c" '-o' $probePath 2> $null
 $ErrorActionPreference = 'Stop'
-if (Test-Path -LiteralPath $probePath) { throw 'config_24_rejected: 24bpp unexpectedly compiled' }
-Write-Host '  -> config_24_rejected OK' -ForegroundColor Green
+if (Test-Path -LiteralPath $probePath) { throw 'config_invalid_bpp_rejected: invalid bpp unexpectedly compiled' }
+Write-Host '  -> config_invalid_bpp_rejected OK' -ForegroundColor Green
 
 # C++ 头文件兼容检查（g++ 存在时；可用 GXX 环境变量指定路径）
 $gxxPath = $env:GXX

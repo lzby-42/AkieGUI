@@ -23,19 +23,20 @@ $ gcc -DAkieGUI_LCD_BPP=32 -E -dM config_24_probe.c | findstr /C:"AkieGUI_LCD_BP
 
 ## 修复
 
-- 所有 LCD 参数宏加 `#ifndef` 保护；
-- 编译期校验：宽高必须 >0，BPP 只允许 16/32；
-  24bpp 用明确的 `#error` 拒绝（不再“能编译但画错/越界”），文档注明暂不支持；
+- 所有配置宏统一为全大写 `AKIEGUI_*`（保留旧驼峰宏名兼容别名），并加 `#ifndef` 保护；
+- 统一像素写入辅助 `akiegui_fb_put_pixel()`，补齐 24bpp 的 3 字节小端 BGR 步进实现（`akiegui_draw.c`、`akiegui_image.c`、`akiegui_win32.c`），开放 16/24/32bpp；
+- 编译期校验：宽高必须 >0，BPP 只允许 16/24/32，非法值（如 8bpp）编译期 `#error` 拒绝；
 - 增加配置覆盖测试：
   - 默认配置：320×240/16bpp，`sizeof(akiegui_color_t)==2`；
-  - `-DAKIEGUI_LCD_WIDTH=128 -D...HEIGHT=64 -D...BPP=32`：
-    帧缓冲大小/颜色类型/绘制全部按 32bpp 工作；
-  - `-DAKIEGUI_LCD_BPP=24` 必须编译失败（CTest `WILL_FAIL`）。
+  - `-DAKIEGUI_LCD_WIDTH=64 -DAKIEGUI_LCD_HEIGHT=32 -DAKIEGUI_LCD_BPP=24`：验证 3 字节步进与不越界；
+  - `-DAKIEGUI_LCD_WIDTH=128 -DAKIEGUI_LCD_HEIGHT=64 -DAKIEGUI_LCD_BPP=32`：帧缓冲大小/颜色类型/绘制全部按 32bpp 工作；
+  - `-DAKIEGUI_LCD_BPP=8` 必须编译失败。
 
 ## 验收
 
 ```text
 test_config: OK
+test_config_24: OK
 test_config_override: OK
-config_24_rejected: PASS (expected compile failure)
+config_invalid_bpp_rejected: PASS (expected compile failure)
 ```

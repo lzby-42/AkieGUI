@@ -43,7 +43,7 @@ static int g_cleaned = 0;
 /* ---------- 帧缓冲 -> BGRA 画布 ---------- */
 
 static inline void canvas_store_pixel(uint8_t *dst, akiegui_color_t color) {
-#if AkieGUI_LCD_BPP == 16
+#if AKIEGUI_LCD_BPP == 16
     uint8_t r5 = (uint8_t)((color >> 11) & 0x1Fu);
     uint8_t g6 = (uint8_t)((color >> 5) & 0x3Fu);
     uint8_t b5 = (uint8_t)(color & 0x1Fu);
@@ -52,13 +52,18 @@ static inline void canvas_store_pixel(uint8_t *dst, akiegui_color_t color) {
     dst[1] = (uint8_t)((g6 << 2) | (g6 >> 4));  /* G */
     dst[2] = (uint8_t)((r5 << 3) | (r5 >> 2));  /* R */
     dst[3] = 0xFF;
-#elif AkieGUI_LCD_BPP == 32
+#elif AKIEGUI_LCD_BPP == 24
+    dst[0] = (uint8_t)(color & 0xFFu);
+    dst[1] = (uint8_t)((color >> 8) & 0xFFu);
+    dst[2] = (uint8_t)((color >> 16) & 0xFFu);
+    dst[3] = 0xFF;
+#elif AKIEGUI_LCD_BPP == 32
     dst[0] = (uint8_t)(color & 0xFF);
     dst[1] = (uint8_t)((color >> 8) & 0xFF);
     dst[2] = (uint8_t)((color >> 16) & 0xFF);
     dst[3] = (uint8_t)((color >> 24) & 0xFF);
 #else
-#error "Win32 backend supports AkieGUI_LCD_BPP 16 or 32"
+#error "Win32 backend supports AKIEGUI_LCD_BPP 16, 24, or 32"
 #endif
 }
 
@@ -94,13 +99,23 @@ static void canvas_send_frame(uint8_t *data) {
     const size_t count = (size_t)g_canvas_w * (size_t)g_canvas_h;
     uint8_t *dst = g_canvas;
 
-#if AkieGUI_LCD_BPP == 16
+#if AKIEGUI_LCD_BPP == 16
     const uint16_t *src = (const uint16_t *)data;
     for (size_t i = 0; i < count; ++i) {
         canvas_store_pixel(dst, src[i]);
         dst += 4;
     }
-#elif AkieGUI_LCD_BPP == 32
+#elif AKIEGUI_LCD_BPP == 24
+    const uint8_t *src = data;
+    for (size_t i = 0; i < count; ++i) {
+        dst[0] = src[0];
+        dst[1] = src[1];
+        dst[2] = src[2];
+        dst[3] = 0xFF;
+        src += 3;
+        dst += 4;
+    }
+#elif AKIEGUI_LCD_BPP == 32
     const uint32_t *src = (const uint32_t *)data;
     for (size_t i = 0; i < count; ++i) {
         canvas_store_pixel(dst, src[i]);
@@ -127,7 +142,7 @@ static void canvas_send_region(uint16_t x, uint16_t y,
     const uint32_t src_stride = g_akiegui.fb_width;        /* 像素 */
     const uint32_t dst_stride = (uint32_t)g_canvas_w * 4u; /* 字节 */
 
-#if AkieGUI_LCD_BPP == 16
+#if AKIEGUI_LCD_BPP == 16
     const uint16_t *src = (const uint16_t *)data;
     for (uint16_t row = 0; row < h; ++row) {
         const uint16_t *src_row = src + (size_t)row * src_stride;
@@ -136,7 +151,18 @@ static void canvas_send_region(uint16_t x, uint16_t y,
             canvas_store_pixel(dst_row + (size_t)col * 4u, src_row[col]);
         }
     }
-#elif AkieGUI_LCD_BPP == 32
+#elif AKIEGUI_LCD_BPP == 24
+    for (uint16_t row = 0; row < h; ++row) {
+        const uint8_t *src_row = data + (size_t)row * src_stride * 3u;
+        uint8_t *dst_row = g_canvas + (size_t)(y + row) * dst_stride + (size_t)x * 4u;
+        for (uint16_t col = 0; col < w; ++col) {
+            dst_row[(size_t)col * 4u + 0u] = src_row[(size_t)col * 3u + 0u];
+            dst_row[(size_t)col * 4u + 1u] = src_row[(size_t)col * 3u + 1u];
+            dst_row[(size_t)col * 4u + 2u] = src_row[(size_t)col * 3u + 2u];
+            dst_row[(size_t)col * 4u + 3u] = 0xFF;
+        }
+    }
+#elif AKIEGUI_LCD_BPP == 32
     const uint32_t *src = (const uint32_t *)data;
     for (uint16_t row = 0; row < h; ++row) {
         const uint32_t *src_row = src + (size_t)row * src_stride;

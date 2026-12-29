@@ -26,7 +26,7 @@
 /* ============= 图形库主结构 ============= */
 typedef struct {
     /* ----- TE同步（唯一硬件依赖）----- */
-    #if AkieGUI_TE_MODE == AkieGUI_KE_TE_EN
+    #if AKIEGUI_TE_MODE == AKIEGUI_KE_TE_EN
     volatile uint8_t te_pending;    /* 传输等待标志 */
     #endif
     
@@ -64,7 +64,7 @@ extern AkieGUI_T g_akiegui;
  *        无论DMA2D、BDMA、SPI、TIMER、GPIO中断，只要传输完成就调它
  */
 static inline void AkieGUI_TransmitEnd(void) {
-#if AkieGUI_TE_MODE == AkieGUI_KE_TE_EN
+#if AKIEGUI_TE_MODE == AKIEGUI_KE_TE_EN
     g_akiegui.te_pending = 0;
 #else
     /* 无TE模式：空操作，编译优化掉 */
@@ -75,7 +75,7 @@ static inline void AkieGUI_TransmitEnd(void) {
  * @brief 用户发送帧时调用此函数
  */
 static inline void AkieGUI_SendFrame(uint8_t *data, uint32_t len) {
-#if AkieGUI_TE_MODE == AkieGUI_KE_TE_EN
+#if AKIEGUI_TE_MODE == AKIEGUI_KE_TE_EN
     g_akiegui.te_pending = 1;  /* 置位等待标志 */
 #endif
     if (g_akiegui.send_frame) {
@@ -87,7 +87,7 @@ static inline void AkieGUI_SendFrame(uint8_t *data, uint32_t len) {
  * @brief 用户发送区域时调用此函数
  */
 static inline void AkieGUI_SendRegion(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint8_t *data) {
-#if AkieGUI_TE_MODE == AkieGUI_KE_TE_EN
+#if AKIEGUI_TE_MODE == AKIEGUI_KE_TE_EN
     g_akiegui.te_pending = 1;
 #endif
     if (g_akiegui.send_region) {
@@ -99,7 +99,7 @@ static inline void AkieGUI_SendRegion(uint16_t x, uint16_t y, uint16_t w, uint16
  * @brief 等待上一帧传输完成
  */
 static inline void AkieGUI_WaitTE(void) {
-#if AkieGUI_TE_MODE == AkieGUI_KE_TE_EN
+#if AKIEGUI_TE_MODE == AKIEGUI_KE_TE_EN
     while (g_akiegui.te_pending);
 #endif
 }

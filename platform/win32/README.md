@@ -31,9 +31,8 @@ build-win32/akiegui_win32_demo.exe --smoke
 | 文件 | 作用 |
 |---|---|
 | `akiegui_win32.h/.c` | Win32 窗口、GDI 显示、鼠标坐标映射、消息循环 |
-| `akiegui_win32_memory.c` | Win32 malloc 内存后端 |
 | `akiegui_win32_port.h` | Win32 临界区空实现和 `AkieGUI_HALT()` |
-| `main_win32.c` | 示例界面、定时器动画、正常退出 |
+| `main_win32.c` | 示例界面（使用库自带静态内存池）、定时器动画、正常退出 |
 | `CMakeLists.txt` | 独立 Win32 构建 |
 
 ## 渲染路径

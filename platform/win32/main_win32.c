@@ -18,6 +18,7 @@
 #define AKI_RGB(v) akiegui_argb888_to_native((uint32_t)(v))
 #define RGB888(v)  ((uint32_t)(v))
 
+static _Alignas(32) uint8_t g_win32_mem_pool[512u * 1024u];
 static uint8_t g_demo_pixels[64 * 64 * 4];
 
 static AkieGUI_Widget_T *g_progress = NULL;
@@ -87,7 +88,6 @@ static void demo_tick(void) {
     if (g_progress_value > 100) g_progress_value = 0;
 
     AkieGUI_Progress_SetValue(g_progress, (uint16_t)g_progress_value);
-    AkieGUI_Widget_MarkDirty(g_progress);
     AkieGUI_Widget_RedrawDirtyRegion();
 }
 
@@ -161,7 +161,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     AkieGUI_SetExitHandler(on_exit_handler, NULL);
     AkieGUI_SetErrorHandler(on_error_handler, NULL);
 
-    if (AkieGUI_MemInit(NULL, 0) != 0) {
+    if (AkieGUI_MemInit(g_win32_mem_pool, sizeof(g_win32_mem_pool)) != 0) {
         return 1;
     }
     if (AkieGUI_FBInit() != 0) {

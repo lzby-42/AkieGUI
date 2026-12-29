@@ -49,6 +49,7 @@ function Build-And-Run([string]$name, [string[]]$defs = @(), [string]$sourceName
 
 Build-And-Run 'test_memory'
 Build-And-Run 'test_error'
+Build-And-Run 'test_error_trace' @('-DAKIEGUI_ERROR_TRACE=1') 'test_error'
 Build-And-Run 'test_draw'
 Build-And-Run 'test_fb'
 Build-And-Run 'test_fb_double' @('-DAkieGUI_DOUBLE_BUFFER_MODE=1')

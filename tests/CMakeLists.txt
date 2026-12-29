@@ -52,6 +52,8 @@ endfunction()
 
 akiegui_add_test(test_memory test_memory.c)
 akiegui_add_test(test_error test_error.c)
+akiegui_add_test(test_error_trace test_error.c)
+target_compile_definitions(test_error_trace PRIVATE AKIEGUI_ERROR_TRACE=1)
 akiegui_add_test(test_draw test_draw.c)
 akiegui_add_test(test_zorder test_zorder.c)
 akiegui_add_test(test_fb test_fb.c)

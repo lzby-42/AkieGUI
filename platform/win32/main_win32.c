@@ -37,9 +37,11 @@ static void build_demo_image(void) {
     }
 }
 
-static void draw_chrome(void *fb) {
+static void draw_chrome(void *fb, uint16_t clip_x, uint16_t clip_y,
+                        uint16_t clip_w, uint16_t clip_h) {
     const uint16_t w = (uint16_t)g_akiegui.fb_width;
     const uint16_t h = (uint16_t)g_akiegui.fb_height;
+    (void)clip_x; (void)clip_y; (void)clip_w; (void)clip_h;
 
     akiegui_draw_rect(fb, 0, 0, w, h, AKI_RGB(0xFF0B0F14));
     akiegui_draw_rect(fb, 0, 0, w, 40, AKI_RGB(0xFF111C2E));
@@ -58,7 +60,6 @@ static void draw_chrome(void *fb) {
 static void set_status(const char *text) {
     if (!g_status) return;
     AkieGUI_Label_SetText(g_status, text);
-    AkieGUI_Widget_MarkDirty(g_status);
     AkieGUI_Widget_RedrawDirtyRegion();
 }
 
@@ -102,7 +103,7 @@ static void build_widgets(void) {
         92, 60, "AkieGUI Win32", RGB888(0xFFFFFFFF), AKIEGUI_TRANSP, &ASCII_10x20));
 
     g_status = AkieGUI_Label_Create(
-        92, 88, "Ready  ", RGB888(0xFFB0BEC5), RGB888(0xFF102027), &ASCII_8x16);
+        92, 88, "Ready", RGB888(0xFFB0BEC5), AKIEGUI_TRANSP, &ASCII_8x16);
     AkieGUI_Widget_Add(g_status);
 
     AkieGUI_Widget_Add(AkieGUI_Label_Create(
@@ -175,10 +176,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     g_akiegui.send_region = AkieGUI_Win32_SendRegion;
 
     AkieGUI_Widget_Init();
+    AkieGUI_Widget_SetBackgroundDrawer(draw_chrome);
     memset(AkieGUI_GetDrawFB(), 0, g_akiegui.fb_size);
 
     build_demo_image();
-    draw_chrome(AkieGUI_GetDrawFB());
     build_widgets();
 
     /* 首帧先画到画布，窗口创建后直接显示 */

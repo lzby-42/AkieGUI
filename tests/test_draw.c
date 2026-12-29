@@ -176,6 +176,61 @@ int main(void) {
         CHECK(ch_pixels > 0);
     }
 
+    /* ---- 自定义裁剪区（set_clip / get_clip / reset_clip）四边隔离测试 ---- */
+    {
+        uint16_t cx0, cy0, cx1, cy1;
+        /* 空裁剪区与屏外裁剪区返回 0 */
+        akiegui_draw_set_clip(10, 10, 0, 20);
+        CHECK(akiegui_draw_get_clip(&cx0, &cy0, &cx1, &cy1) == 0);
+        akiegui_draw_set_clip(W + 10, 0, 20, 20);
+        CHECK(akiegui_draw_get_clip(NULL, NULL, NULL, NULL) == 0);
+
+        /* 有效裁剪区 [50, 70) x [50, 70)，绘制大矩形后区外像素必须严格不变 */
+        memset(g_fb, 0, sizeof(g_fb));
+        akiegui_draw_set_clip(50, 50, 20, 20);
+        CHECK(akiegui_draw_get_clip(&cx0, &cy0, &cx1, &cy1) == 1);
+        CHECK(cx0 == 50u && cy0 == 50u && cx1 == 70u && cy1 == 70u);
+
+        akiegui_draw_rect(g_fb, 40, 40, 40, 40, 0xF800u);
+        CHECK(g_fb[50 * W + 50] == 0xF800u);
+        CHECK(g_fb[69 * W + 69] == 0xF800u);
+        CHECK(g_fb[49 * W + 50] == 0x0000u);
+        CHECK(g_fb[50 * W + 49] == 0x0000u);
+        CHECK(g_fb[70 * W + 69] == 0x0000u);
+        CHECK(g_fb[69 * W + 70] == 0x0000u);
+
+        /* 左/上裁剪图片（验证 src_x0 / src_y0 源像素偏移） */
+        static uint8_t quad_img[4 * 4 * 4];
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 4; x++) {
+                uint8_t *p = &quad_img[(y * 4 + x) * 4];
+                p[0] = 0xFF;
+                p[1] = (x >= 2 && y >= 2) ? 0x00 : 0xFF; /* 右下象限为绿，其余红 */
+                p[2] = (x >= 2 && y >= 2) ? 0xFF : 0x00;
+                p[3] = 0x00;
+            }
+        }
+        AkieGUI_Image_Info_T qinfo = { 4, 4, quad_img, (uint32_t)sizeof(quad_img) };
+        AkieGUI_Widget_T *qimg = AkieGUI_Image_Create(48, 48, 4, 4, &qinfo);
+        CHECK(qimg != NULL);
+        memset(g_fb, 0, sizeof(g_fb));
+        akiegui_draw_set_clip(50, 50, 10, 10); /* 裁掉左 2 列与上 2 行，仅保留右下象限 */
+        qimg->draw(qimg, g_fb);
+        CHECK(g_fb[49 * W + 49] == 0x0000u); /* 裁剪区外未写入 */
+        CHECK(g_fb[50 * W + 50] == akiegui_argb888_to_native(0xFF00FF00u)); /* 右下象限绿色 */
+        CHECK(g_fb[51 * W + 51] == akiegui_argb888_to_native(0xFF00FF00u));
+
+        /* 字符串左/上裁剪与完全屏外提前剪枝 */
+        memset(g_fb, 0, sizeof(g_fb));
+        akiegui_draw_set_clip(14, 14, 10, 10);
+        akiegui_draw_string(g_fb, 10, 10, "AB", 0xFFFFu, 0x0000u, 0u, &ASCII_8x16);
+        CHECK(g_fb[13 * W + 14] == 0x0000u); /* 上裁剪外为 0 */
+        CHECK(g_fb[14 * W + 13] == 0x0000u); /* 左裁剪外为 0 */
+        CHECK(g_fb[24 * W + 14] == 0x0000u); /* 下裁剪外为 0 */
+
+        akiegui_draw_reset_clip();
+    }
+
     if (g_failures == 0) {
         printf("test_draw: OK\n");
     }

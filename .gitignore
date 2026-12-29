@@ -1,4 +1,6 @@
 # build outputs
+/build/
+/build_tests/
 /build-tests/
 /build-tests-cmake/
 /build-desktop/
@@ -10,3 +12,4 @@ frame*.bmp
 # local scratch
 /.review-git/
 /.review-build/
+/.vscode/

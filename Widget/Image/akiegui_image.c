@@ -50,16 +50,15 @@ static inline akiegui_color_t get_pixel(const uint8_t *data, uint16_t x, uint16_
     return akiegui_argb888_to_native(argb);
 }
 
-/* 把控件矩形裁剪到屏幕可见区域（像素坐标） */
+/* 把控件矩形裁剪到当前绘制裁剪区（屏幕 ∩ clip） */
 static int clip_pixel_rect(int32_t *x0, int32_t *y0, int32_t *x1, int32_t *y1) {
-    int32_t fb_w = (int32_t)g_akiegui.fb_width;
-    int32_t fb_h = (int32_t)g_akiegui.fb_height;
+    uint16_t cx0, cy0, cx1, cy1;
 
-    if (fb_w <= 0 || fb_h <= 0) return 0;
-    if (*x0 < 0) *x0 = 0;
-    if (*y0 < 0) *y0 = 0;
-    if (*x1 > fb_w) *x1 = fb_w;
-    if (*y1 > fb_h) *y1 = fb_h;
+    if (!akiegui_draw_get_clip(&cx0, &cy0, &cx1, &cy1)) return 0;
+    if (*x0 < (int32_t)cx0) *x0 = (int32_t)cx0;
+    if (*y0 < (int32_t)cy0) *y0 = (int32_t)cy0;
+    if (*x1 > (int32_t)cx1) *x1 = (int32_t)cx1;
+    if (*y1 > (int32_t)cy1) *y1 = (int32_t)cy1;
     return (*x1 > *x0) && (*y1 > *y0);
 }
 

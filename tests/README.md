@@ -14,13 +14,17 @@ ctest --test-dir build-tests --output-on-failure
 | 测试 | 内容 |
 |------|------|
 | `test_memory` | 内存池：分配/释放/重用/合并/对齐/整池/二次释放/野指针/压力 |
-| `test_error` | OnError 上下文：文件/行号/函数/表达式/用户消息，以及不带位置的既有入口 |
+| `test_error` | 默认精简模式（`AKIEGUI_ERROR_TRACE=0`）OnError 回调与状态更新 |
+| `test_error_trace` | 追踪模式（`-DAKIEGUI_ERROR_TRACE=1`）源码文件/行号/函数名捕获 |
+| `test_draw` | 绘制裁剪、中文字库 GBK 查表绘制、自定义裁剪区 |
+| `test_zorder` | DWM Z 序有序链表、脏矩形自底向上合成、HitTest |
 | `test_fb` | 单缓冲 `FBInit` 后内存池仍可继续分配、`BackupBackground`、`Commit` |
 | `test_fb_double` | 双缓冲初始化、`fb1 != fb2`、`SwapBuffer`、`CommitRegion` |
 | `test_config` | 默认 320×240/16bpp 配置 |
-| C++ 头文件检查 | `g++ -std=c++11` 编译 `tests/cpp_compile_check.cpp` |
+| `test_config_24` | `-DAKIEGUI_LCD_WIDTH/HEIGHT/BPP` 覆盖为 64×32/24bpp（3 字节 BGR 步进） |
 | `test_config_override` | `-DAKIEGUI_LCD_WIDTH/HEIGHT/BPP` 覆盖为 128×64/32bpp |
-| `config_24_rejected` | `-DAKIEGUI_LCD_BPP=24` 必须编译失败（WILL_FAIL） |
+| `config_invalid_bpp_rejected` | 非法 BPP（如 `-DAKIEGUI_LCD_BPP=8`）必须编译失败 |
+| C++ 头文件检查 | `g++ -std=c++11` 编译 `tests/cpp_compile_check.cpp` |
 
 ARM 移植层编译检查：
 

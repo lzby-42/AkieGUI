@@ -37,6 +37,11 @@ extern "C" {
 #include "akiegui_image.h"
 #include "akiegui_label.h"
 #include "akiegui_progress.h"
+#include "akiegui_panel.h"
+#include "akiegui_badge.h"
+#include "akiegui_number_input.h"
+#include "akiegui_table.h"
+#include "akiegui_canvas.h"
 
 #ifdef __cplusplus
 }

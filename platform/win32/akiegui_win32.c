@@ -214,17 +214,29 @@ static void paint(HDC hdc) {
     RECT rc;
     GetClientRect(g_hwnd, &rc);
 
-    /* 黑边（保持 4:3，不拉伸） */
     HBRUSH black = (HBRUSH)GetStockObject(BLACK_BRUSH);
-    FillRect(hdc, &rc, black);
-
-    if (!g_canvas) {
+    Win32Viewport vp;
+    if (!g_canvas || !get_viewport(&vp)) {
+        FillRect(hdc, &rc, black);
         return;
     }
 
-    Win32Viewport vp;
-    if (!get_viewport(&vp)) {
-        return;
+    /* 仅填充画布外围黑边，绝不在画布区域先涂黑再贴图，彻底消除局部刷新闪烁 */
+    if (vp.y > rc.top) {
+        RECT top_bar = {rc.left, rc.top, rc.right, vp.y};
+        FillRect(hdc, &top_bar, black);
+    }
+    if (vp.y + vp.h < rc.bottom) {
+        RECT bot_bar = {rc.left, vp.y + vp.h, rc.right, rc.bottom};
+        FillRect(hdc, &bot_bar, black);
+    }
+    if (vp.x > rc.left) {
+        RECT left_bar = {rc.left, vp.y, vp.x, vp.y + vp.h};
+        FillRect(hdc, &left_bar, black);
+    }
+    if (vp.x + vp.w < rc.right) {
+        RECT right_bar = {vp.x + vp.w, vp.y, rc.right, vp.y + vp.h};
+        FillRect(hdc, &right_bar, black);
     }
 
     BITMAPINFO bmi;

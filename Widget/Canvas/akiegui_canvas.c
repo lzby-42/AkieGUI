@@ -52,6 +52,8 @@ static void prv_canvas_draw(AkieGUI_Widget_T *widget, void *fb) {
     Canvas_Private *priv = (Canvas_Private *)widget->priv;
     uint16_t bw = widget->border_width;
 
+    if (fb == NULL) return;
+
     if (!priv->transparent) {
         akiegui_draw_rect(fb, widget->x, widget->y, widget->w, widget->h, widget->back_color);
     }
@@ -179,8 +181,14 @@ void AkieGUI_Canvas_DrawSeries(
         if (v > y_max) v = y_max;
 
         px = (int32_t)x + (int32_t)(((uint32_t)i * (uint32_t)(w - 1u)) / (uint32_t)(count - 1u));
-        py = (int32_t)y + (int32_t)(h - 1u) -
-             (int32_t)(((v - (int64_t)y_min) * (int64_t)(h - 1u)) / range);
+        if (range <= 0xFFFF) {
+            /* 常见范围走 32 位运算，避免 Cortex-M0 触发 64 位除法 */
+            uint32_t dv = (uint32_t)(v - (int64_t)y_min);
+            py = (int32_t)y + (int32_t)(h - 1u) - (int32_t)((dv * (uint32_t)(h - 1u)) / (uint32_t)range);
+        } else {
+            py = (int32_t)y + (int32_t)(h - 1u) -
+                 (int32_t)(((v - (int64_t)y_min) * (int64_t)(h - 1u)) / range);
+        }
 
         if (i > 0u) {
             akiegui_draw_line(fb, prev_px, prev_py, px, py, native_color, dashed);

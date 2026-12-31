@@ -55,7 +55,7 @@ void akiegui_draw_circle(
     uint8_t filled
 );
 
-/* 绘制矩形边框（零成本内联，供各控件复用） */
+/* 绘制矩形边框（零成本内联，左右边扣除上下边宽避免 32bpp 半透明四角叠色） */
 static inline void akiegui_draw_border(
     void *fb,
     uint16_t x, uint16_t y,
@@ -63,15 +63,18 @@ static inline void akiegui_draw_border(
     uint8_t border_width,
     akiegui_color_t color
 ) {
+    uint16_t inner_h;
     if (border_width == 0u || w == 0u || h == 0u) return;
     if ((uint16_t)border_width * 2u >= w || (uint16_t)border_width * 2u >= h) {
         akiegui_draw_rect(fb, x, y, w, h, color);
         return;
     }
+    inner_h = (uint16_t)(h - (uint16_t)border_width * 2u);
     akiegui_draw_rect(fb, x, y, w, border_width, color);
     akiegui_draw_rect(fb, x, (uint16_t)(y + h - border_width), w, border_width, color);
-    akiegui_draw_rect(fb, x, y, border_width, h, color);
-    akiegui_draw_rect(fb, (uint16_t)(x + w - border_width), y, border_width, h, color);
+    akiegui_draw_rect(fb, x, (uint16_t)(y + border_width), border_width, inner_h, color);
+    akiegui_draw_rect(fb, (uint16_t)(x + w - border_width), (uint16_t)(y + border_width),
+                      border_width, inner_h, color);
 }
 
 /* 绘制字符 */
@@ -126,6 +129,19 @@ uint16_t akiegui_text_width(const char *str, pFONT *font);
  * dst 至少为 strlen(src) + 4 字节。 */
 uint16_t akiegui_text_ellipsis(char *dst, uint16_t dst_size,
                                const char *src, uint16_t max_width, pFONT *font);
+
+/* 在 max_width 内绘制 ASCII 字符串（超宽自动加 "..."；center=1 居中，0 左对齐） */
+void akiegui_draw_string_ellipsis(
+    void *fb,
+    uint16_t x, uint16_t y,
+    uint16_t max_width,
+    uint8_t center,
+    const char *str,
+    akiegui_color_t color,
+    akiegui_color_t bg_color,
+    uint8_t transparent,
+    pFONT *font
+);
 
 /* 中英混排的实际像素宽度 */
 uint16_t akiegui_text_width_mixed(const char *str, pFONT *chinese_font, pFONT *ascii_font);

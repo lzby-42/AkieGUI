@@ -32,6 +32,7 @@ extern "C" {
 #include "akiegui_core.h"
 #include "akiegui_font.h"
 #include "akiegui_color.h"
+#include "akiegui_draw.h"
 #include "akiegui_widget.h"
 #include "akiegui_button.h"
 #include "akiegui_image.h"
@@ -49,7 +50,7 @@ extern "C" {
 
 /* 版本信息 */
 #define AKIEGUI_VERSION_MAJOR    0
-#define AKIEGUI_VERSION_MINOR    8
-#define AKIEGUI_VERSION_PATCH    5
+#define AKIEGUI_VERSION_MINOR    9
+#define AKIEGUI_VERSION_PATCH    0
 
 #endif

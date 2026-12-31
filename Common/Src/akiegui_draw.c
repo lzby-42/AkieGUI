@@ -202,9 +202,20 @@ void akiegui_draw_line(
         return;
     }
 
-    /* 水平实线快速路径 */
+    /* 水平 / 垂直实线快速路径（避免 64 位 Bresenham 迭代） */
     if (!dashed && y0 == y1) {
         prv_draw_hline_clipped(fb, x0, x1, y0, cx0, cy0, cx1, cy1, color);
+        return;
+    }
+    if (!dashed && x0 == x1) {
+        int32_t ya = (y0 < y1) ? y0 : y1;
+        int32_t yb = (y0 < y1) ? y1 : y0;
+        if (x0 < (int32_t)cx0 || x0 >= (int32_t)cx1) return;
+        if (ya < (int32_t)cy0) ya = (int32_t)cy0;
+        if (yb >= (int32_t)cy1) yb = (int32_t)cy1 - 1;
+        for (int32_t yy = ya; yy <= yb; yy++) {
+            akiegui_fb_put_pixel(fb, (uint32_t)yy * g_akiegui.fb_width + (uint32_t)x0, color);
+        }
         return;
     }
 
@@ -276,14 +287,21 @@ void akiegui_draw_circle(
                 prv_draw_hline_clipped(fb, cx - y, cx + y, cy - x, cx0, cy0, cx1, cy1, color);
             }
         } else {
+            /* 空心圆去重（y==0 与 x==y 不重复写点，避免 32bpp 半透明叠色） */
             prv_put_pixel_clipped(fb, cx + x, cy + y, cx0, cy0, cx1, cy1, color);
             prv_put_pixel_clipped(fb, cx - x, cy + y, cx0, cy0, cx1, cy1, color);
-            prv_put_pixel_clipped(fb, cx + x, cy - y, cx0, cy0, cx1, cy1, color);
-            prv_put_pixel_clipped(fb, cx - x, cy - y, cx0, cy0, cx1, cy1, color);
-            prv_put_pixel_clipped(fb, cx + y, cy + x, cx0, cy0, cx1, cy1, color);
-            prv_put_pixel_clipped(fb, cx - y, cy + x, cx0, cy0, cx1, cy1, color);
-            prv_put_pixel_clipped(fb, cx + y, cy - x, cx0, cy0, cx1, cy1, color);
-            prv_put_pixel_clipped(fb, cx - y, cy - x, cx0, cy0, cx1, cy1, color);
+            if (y != 0) {
+                prv_put_pixel_clipped(fb, cx + x, cy - y, cx0, cy0, cx1, cy1, color);
+                prv_put_pixel_clipped(fb, cx - x, cy - y, cx0, cy0, cx1, cy1, color);
+            }
+            if (x != y) {
+                prv_put_pixel_clipped(fb, cx + y, cy + x, cx0, cy0, cx1, cy1, color);
+                prv_put_pixel_clipped(fb, cx + y, cy - x, cx0, cy0, cx1, cy1, color);
+                if (y != 0) {
+                    prv_put_pixel_clipped(fb, cx - y, cy + x, cx0, cy0, cx1, cy1, color);
+                    prv_put_pixel_clipped(fb, cx - y, cy - x, cx0, cy0, cx1, cy1, color);
+                }
+            }
         }
 
         y++;
@@ -621,4 +639,36 @@ uint16_t akiegui_text_ellipsis_mixed(char *dst, uint16_t dst_size,
     dst[out + 3] = '\0';
 
     return (uint16_t)((uint32_t)used + ell_w);
+}
+
+void akiegui_draw_string_ellipsis(
+    void *fb,
+    uint16_t x, uint16_t y,
+    uint16_t max_width,
+    uint8_t center,
+    const char *str,
+    akiegui_color_t color,
+    akiegui_color_t bg_color,
+    uint8_t transparent,
+    pFONT *font
+) {
+    char fitted[68];
+    const char *text;
+    uint16_t tw;
+    uint16_t tx;
+
+    if (fb == NULL || str == NULL || str[0] == '\0' || font == NULL || max_width == 0u) {
+        return;
+    }
+
+    text = str;
+    tw = akiegui_text_width(str, font);
+    if (tw > max_width) {
+        tw = akiegui_text_ellipsis(fitted, (uint16_t)sizeof(fitted), str, max_width, font);
+        text = fitted;
+    }
+    if (tw == 0u) return;
+
+    tx = (center && max_width > tw) ? (uint16_t)(x + (max_width - tw) / 2u) : x;
+    akiegui_draw_string(fb, tx, y, text, color, bg_color, transparent, font);
 }

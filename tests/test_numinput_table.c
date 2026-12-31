@@ -119,7 +119,7 @@ int main(void) {
 
     static const uint16_t cols[4] = {76, 64, 80, 80};
     AkieGUI_Table_SetColWidths(tbl, cols, 4);
-    AkieGUI_Table_SetHeaderStyle(tbl, 0xFF1C2B3Au, 0xFF81D4FAu);
+    AkieGUI_Table_SetHeaderStyle(tbl, 0xFF81D4FAu, 0xFF1C2B3Au);
     AkieGUI_Table_SetCell(tbl, 0, 0, "Node");
     AkieGUI_Table_SetCell(tbl, 0, 1, "Hz");
     AkieGUI_Table_SetCell(tbl, 0, 2, "Exec");

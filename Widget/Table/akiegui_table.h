@@ -43,16 +43,16 @@ AkieGUI_Widget_T* AkieGUI_Table_Create(
 );
 
 /**
- * @brief 设置表头（第 0 行）背景色与文字色
+ * @brief 设置表头（第 0 行）文字色与背景色（与全库一致：先前景后背景）
  */
 void AkieGUI_Table_SetHeaderStyle(
     AkieGUI_Widget_T *table,
-    uint32_t header_bg,
-    uint32_t header_text_color
+    uint32_t header_text_color,
+    uint32_t header_bg
 );
 
 /**
- * @brief 可选自定义每列像素宽度（未调用或宽为 0 时自动均分）
+ * @brief 可选自定义每列像素宽度（传 NULL、数量不足或任一列宽为 0 时整表恢复等宽均分）
  */
 void AkieGUI_Table_SetColWidths(
     AkieGUI_Widget_T *table,

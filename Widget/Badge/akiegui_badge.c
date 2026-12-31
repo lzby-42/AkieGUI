@@ -38,9 +38,9 @@ static void prv_badge_draw(AkieGUI_Widget_T *widget, void *fb) {
 
     if (!priv->transparent) {
         akiegui_draw_rect(fb, widget->x, widget->y, widget->w, widget->h, widget->back_color);
-        akiegui_draw_border(fb, widget->x, widget->y, widget->w, widget->h,
-                            widget->border_width, widget->border_color);
     }
+    akiegui_draw_border(fb, widget->x, widget->y, widget->w, widget->h,
+                        widget->border_width, widget->border_color);
 
     /* 模式 1：纯状态圆点 */
     if (priv->text[0] == '\0') {
@@ -60,6 +60,7 @@ static void prv_badge_draw(AkieGUI_Widget_T *widget, void *fb) {
     {
         uint16_t pad = 4u;
         uint16_t rel_x = pad;
+        uint8_t drew_dot = 0u;
 
         if (priv->has_dot && widget->h >= 6u) {
             uint16_t r = (uint16_t)(widget->h / 5u);
@@ -72,27 +73,17 @@ static void prv_badge_draw(AkieGUI_Widget_T *widget, void *fb) {
                                     (int32_t)widget->y + (int32_t)(widget->h / 2u),
                                     r, priv->dot_color, 1u);
                 rel_x = (uint16_t)(rel_x + r * 2u + 4u);
+                drew_dot = 1u;
             }
         }
 
         if (font != NULL && font->Height <= widget->h && rel_x + pad < widget->w) {
             uint16_t avail_w = (uint16_t)(widget->w - rel_x - pad);
-            uint16_t tw = akiegui_text_width(priv->text, font);
-            const char *text = priv->text;
-            char fitted[sizeof(priv->text) + 4];
-
-            if (tw > avail_w) {
-                tw = akiegui_text_ellipsis(fitted, sizeof(fitted), priv->text, avail_w, font);
-                text = fitted;
-            }
-            if (tw > 0u) {
-                uint16_t tx = priv->has_dot
-                              ? (uint16_t)(widget->x + rel_x)
-                              : (uint16_t)(widget->x + (widget->w - tw) / 2u);
-                uint16_t ty = (uint16_t)(widget->y + (widget->h - font->Height) / 2u);
-                akiegui_draw_string(fb, tx, ty, text,
-                                    widget->forg_color, widget->back_color, 1u, font);
-            }
+            uint16_t ty = (uint16_t)(widget->y + (widget->h - font->Height) / 2u);
+            akiegui_draw_string_ellipsis(fb,
+                                         (uint16_t)(widget->x + rel_x), ty,
+                                         avail_w, drew_dot ? 0u : 1u, priv->text,
+                                         widget->forg_color, widget->back_color, 1u, font);
         }
     }
 
@@ -165,8 +156,14 @@ void AkieGUI_Badge_SetState(
     {
         akiegui_color_t new_dot = akiegui_argb888_to_native(dot_color);
         uint8_t new_has_dot = ((dot_color >> 24) != 0u) ? 1u : 0u;
-        int text_same = (text == NULL) || (strncmp(priv->text, text, sizeof(priv->text) - 1u) == 0 &&
-                                           strlen(text) == strlen(priv->text));
+        char next_text[sizeof(priv->text)];
+        int text_same = 1;
+
+        if (text != NULL) {
+            strncpy(next_text, text, sizeof(next_text) - 1u);
+            next_text[sizeof(next_text) - 1u] = '\0';
+            text_same = (strcmp(priv->text, next_text) == 0);
+        }
 
         if (priv->dot_color == new_dot && priv->has_dot == new_has_dot && text_same) {
             return;
@@ -175,8 +172,7 @@ void AkieGUI_Badge_SetState(
         priv->dot_color = new_dot;
         priv->has_dot = new_has_dot;
         if (text != NULL) {
-            strncpy(priv->text, text, sizeof(priv->text) - 1u);
-            priv->text[sizeof(priv->text) - 1u] = '\0';
+            memcpy(priv->text, next_text, sizeof(next_text));
         }
     }
 

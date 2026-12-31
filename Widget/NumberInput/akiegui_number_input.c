@@ -104,6 +104,7 @@ static void prv_numinput_on_click(AkieGUI_Widget_T *widget) {
 
     akiegui_touch_read(&tx, &ty, &pressed);
     if (tx < widget->x || tx >= (uint32_t)widget->x + widget->w) return;
+    if (ty < widget->y || ty >= (uint32_t)widget->y + widget->h) return;
 
     if (tx < (uint32_t)widget->x + bw) {
         AkieGUI_NumberInput_Step(widget, -1);
@@ -147,22 +148,12 @@ static void prv_numinput_draw(AkieGUI_Widget_T *widget, void *fb) {
 
         if (widget->w > (uint16_t)(bw * 2u + 4u)) {
             char buf[32];
-            char fitted[36];
             uint16_t mid_x = (uint16_t)(widget->x + bw + 2u);
             uint16_t mid_w = (uint16_t)(widget->w - bw * 2u - 4u);
-            const char *text = buf;
-            uint16_t tw;
 
             prv_format_fixed(buf, sizeof(buf), priv->value, priv->decimals, priv->unit);
-            tw = akiegui_text_width(buf, font);
-            if (tw > mid_w) {
-                tw = akiegui_text_ellipsis(fitted, sizeof(fitted), buf, mid_w, font);
-                text = fitted;
-            }
-            if (tw > 0u) {
-                uint16_t tx = (uint16_t)(mid_x + (mid_w - tw) / 2u);
-                akiegui_draw_string(fb, tx, ty, text, widget->forg_color, widget->back_color, 1u, font);
-            }
+            akiegui_draw_string_ellipsis(fb, mid_x, ty, mid_w, 1u, buf,
+                                         widget->forg_color, widget->back_color, 1u, font);
         }
     }
 
@@ -254,7 +245,10 @@ void AkieGUI_NumberInput_SetValue(AkieGUI_Widget_T *widget, int32_t value) {
 }
 
 int32_t AkieGUI_NumberInput_GetValue(const AkieGUI_Widget_T *widget) {
-    if (!widget || widget->type != AKIEGUI_WIDGET_NUMBER_INPUT) return 0;
+    if (!widget || widget->type != AKIEGUI_WIDGET_NUMBER_INPUT) {
+        AKIEGUI_NOTIFY_ERROR(AKIEGUI_ERR_PARAM, AKIEGUI_ERR_CTX_TASK);
+        return 0;
+    }
     return ((const NumberInput_Private *)widget->priv)->value;
 }
 

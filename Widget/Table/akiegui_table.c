@@ -144,23 +144,11 @@ static void prv_table_draw(AkieGUI_Widget_T *widget, void *fb) {
                 if (raw[0] == '\0') continue;
                 prv_table_col_span(widget, priv, c, &rx, &cw);
                 if (cw <= pad * 2u) continue;
-
-                {
-                    uint16_t max_w = (uint16_t)(cw - pad * 2u);
-                    uint16_t tw = akiegui_text_width(raw, font);
-                    const char *text = raw;
-                    char fitted[AKIEGUI_TABLE_CELL_LEN + 4];
-
-                    if (tw > max_w) {
-                        tw = akiegui_text_ellipsis(fitted, sizeof(fitted), raw, max_w, font);
-                        text = fitted;
-                    }
-                    if (tw > 0u) {
-                        uint16_t tx = (uint16_t)(widget->x + rx + pad);
-                        uint16_t ty = (uint16_t)(widget->y + ry + (rh - font->Height) / 2u);
-                        akiegui_draw_string(fb, tx, ty, text, fg, bg, 1u, font);
-                    }
-                }
+                akiegui_draw_string_ellipsis(fb,
+                                             (uint16_t)(widget->x + rx + pad),
+                                             (uint16_t)(widget->y + ry + (rh - font->Height) / 2u),
+                                             (uint16_t)(cw - pad * 2u), 0u, raw,
+                                             fg, bg, 1u, font);
             }
         }
     }
@@ -220,8 +208,8 @@ AkieGUI_Widget_T* AkieGUI_Table_Create(
 
 void AkieGUI_Table_SetHeaderStyle(
     AkieGUI_Widget_T *table,
-    uint32_t header_bg,
-    uint32_t header_text_color
+    uint32_t header_text_color,
+    uint32_t header_bg
 ) {
     Table_Private *priv;
     if (!table || table->type != AKIEGUI_WIDGET_TABLE) {
@@ -230,8 +218,8 @@ void AkieGUI_Table_SetHeaderStyle(
     }
 
     priv = (Table_Private *)table->priv;
-    priv->header_bg = akiegui_argb888_to_native(header_bg);
     priv->header_fg = akiegui_argb888_to_native(header_text_color);
+    priv->header_bg = akiegui_argb888_to_native(header_bg);
     AkieGUI_Widget_MarkDirty(table);
 }
 

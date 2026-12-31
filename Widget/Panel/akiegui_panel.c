@@ -49,18 +49,11 @@ static void prv_panel_draw(AkieGUI_Widget_T *widget, void *fb) {
 
         if (widget->w > pad_x * 2u && widget->h > pad_y + font->Height) {
             uint16_t max_w = (uint16_t)(widget->w - pad_x * 2u);
-            uint16_t text_w = akiegui_text_width(priv->title, font);
-            const char *text = priv->title;
-            char fitted[sizeof(priv->title) + 4];
-
-            if (text_w > max_w) {
-                text_w = akiegui_text_ellipsis(fitted, sizeof(fitted), priv->title, max_w, font);
-                text = fitted;
-            }
-            if (text_w > 0u) {
-                akiegui_draw_string(fb, (uint16_t)(widget->x + pad_x), (uint16_t)(widget->y + pad_y),
-                                    text, widget->forg_color, widget->back_color, 1u, font);
-            }
+            akiegui_draw_string_ellipsis(fb,
+                                         (uint16_t)(widget->x + pad_x),
+                                         (uint16_t)(widget->y + pad_y),
+                                         max_w, 0u, priv->title,
+                                         widget->forg_color, widget->back_color, 1u, font);
 
             /* 标题下方 1px 分隔线（使用相对坐标避免 uint16_t 加法回绕） */
             {
